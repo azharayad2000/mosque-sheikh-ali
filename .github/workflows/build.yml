@@ -25,22 +25,15 @@ jobs:
         run: |
           unzip -o mosque-sheikh-ali-source.zip -d project
           cp -r project/. .
-          ls -la
 
       - name: Build APK
         run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug --stacktrace
-          else
-            gradle wrapper --gradle-version 8.7 --no-daemon || true
-            if [ -f "./gradlew" ]; then
-              chmod +x ./gradlew
-              ./gradlew assembleDebug --stacktrace
-            else
-              gradle assembleDebug --stacktrace
-            fi
+          if [ -n "$ANDROID_HOME" ] && [ ! -f "local.properties" ]; then
+            echo "sdk.dir=$ANDROID_HOME" > local.properties
           fi
+          gradle wrapper --gradle-version 8.9 --distribution-type all --no-daemon
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --console=plain
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
