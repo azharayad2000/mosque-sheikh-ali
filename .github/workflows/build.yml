@@ -25,6 +25,17 @@ jobs:
 
       - name: Build APK
         run: |
+          echo "=== Root files ==="
+          ls -la
+          echo "=== Searching for gradlew ==="
+          GRADLEW_PATH=$(find . -maxdepth 4 -name "gradlew" | head -n 1)
+          echo "Found: $GRADLEW_PATH"
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "ERROR: No gradlew found. This zip is not a standard Android Gradle project."
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$GRADLEW_PATH")
+          cd "$PROJECT_DIR"
           chmod +x ./gradlew
           ./gradlew assembleDebug
 
@@ -32,4 +43,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mosque-sheikh-ali-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
